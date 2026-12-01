@@ -50,6 +50,7 @@ main{max-width:1240px;margin:0 auto;padding:24px max(3vw,16px) 48px}
 .chips button.on{background:var(--ink);color:#fff}
 .swatch{width:40px;padding:0!important}
 .voicebox{background:#f2f8ff;border:2px dashed var(--line);border-radius:16px;padding:12px 14px}
+.vseg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.vseg button{padding:5px 10px;font-size:14px}.vseg button.on{background:var(--ink);color:#fff}
 .voicebox b{font-family:"Jua",sans-serif;font-weight:400;font-size:19px}
 .map h2{margin:0 0 4px;font-size:34px;line-height:1.05}
 .stages{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:16px;position:relative}
@@ -214,8 +215,9 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 </style>
 </head>
 <body>
+<style>#logoHome{cursor:pointer;border-radius:12px}#logoHome:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}#logoHome:focus-visible{outline:3px solid var(--sun);outline-offset:3px}</style>
 <header class="top">
-  <div class="logo"><canvas id="logo" width="92" height="52" style="width:92px;height:52px"></canvas><b>명지 도레미</b></div>
+  <div class="logo" id="logoHome" role="button" tabindex="0" title="처음 화면으로" aria-label="명지 도레미, 처음 화면으로"><canvas id="logo" width="92" height="52" style="width:92px;height:52px"></canvas><b>명지 도레미</b></div>
   <span class="pill"><span class="star">★</span><span id="starCount">0</span></span>
   <span class="pill" id="classPill" hidden></span>
   <span class="pill lv" id="lvPill">정확도 1단계</span>
@@ -421,7 +423,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
       <select id="sGate"><option value="0.005">민감하게 (작은 목소리)</option><option value="0.01">보통</option><option value="0.02">둔하게 (시끄러운 교실)</option></select></label>
     <div class="field"><span>목소리 높이 직접 정하기</span>
       <div class="row" style="justify-content:flex-start">
-        <button id="vLow">낮은 목소리 (변성 후)</button>
+        <button id="vLow">낮은 목소리</button>
         <button id="vHigh">높은 목소리</button>
       </div>
       <div class="small">"내 목소리 찾기" 스테이지로 재는 것이 가장 정확해요.</div></div>
@@ -2882,9 +2884,10 @@ function save(){ try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){
 const median = a => { const s=[...a].sort((x,y)=>x-y); return s[s.length>>1]; };
 const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
 const pc = m => ((Math.round(m)%12)+12)%12;
+function lowVoice(){ if(P.low===true||P.low===false) return P.low; return P.comfy!=null && P.comfy<56; }
 function homeDo(){
-  const k = P.set.key;
-  if(P.set.anchor!=='voice') return k + 12*Math.round((60-k)/12);
+  const k = P.set.key, ctr = lowVoice() ? 48 : 60;
+  if(P.set.anchor!=='voice') return k + 12*Math.round((ctr-k)/12);
   const c = P.comfy ?? 62;
   let T = k + 12*Math.round((c-2-k)/12);
   if(P.range){
@@ -2916,7 +2919,7 @@ function voiceChart(vt){
   const axis=`<div class="vaxis">${[40,48,55,60,67,72,79,84].map(m=>`<span>${absName(m)}</span>`).join('')}</div>`;
   const note = !vt.measured ? '사이렌(음역 재기)을 건너뛰어서 편한 음만으로 짐작했어요.'
     : vt.span<8 ? '음역이 좁게 재졌어요. 사이렌을 더 낮게, 더 높게 내 보면 정확해져요.'
-    : '빨간 영역이 지금 잰 내 음역이에요. 연습하면 음역이 넓어져서 바뀔 수 있고, 변성기에는 자주 바뀌어요.';
+    : '빨간 영역이 지금 잰 내 음역이에요. 연습하면 음역이 넓어져서 바뀔 수 있어요.';
   return rows+axis+`<div class="vnote">${note}</div>`;
 }
 function foldHome(m){ const c=homeDo()+5.5; return m + 12*Math.round((c-m)/12); }
@@ -3119,14 +3122,16 @@ function catchStep(g,dt,p,target,tolC,need){
   if(p.midi==null){ g.inTol=false; g.hold=Math.max(0,g.hold-dt*0.3); setProg(g.hold/need); g.fb='소리를 내 보세요'; return false; }
   let d=p.midi-target; const oc=Math.round(d/12); if(P.set.oct) d-=12*oc;
   g.octOff = P.set.oct ? oc : 0;
+  const near0=Math.round((p.midi-target)/12), rest0=(p.midi-target-12*near0)*100;
+  if(!P.set.oct && near0===altOct() && Math.abs(rest0)<=tolC){ d-=12*near0; g.octOff=near0; octNudge(g,near0,dt); }
   const c=d*100, cd=screenCents(p.midi,target,g.octOff);
   g.cents=cd;
-  if(Math.abs(c)<=tolC){ g.inTol=true; g.hold+=dt; g.fb = g.octOff ? `좋아요! ${OCT_WORD(g.octOff)}로 불렀어요 · 정답 인정` : '좋아요! 그대로 쭉~'; g.cents=c; }
+  if(Math.abs(c)<=tolC){ g.inTol=true; g.hold+=dt; g.fb = '좋아요! 그대로 쭉~'; g.cents=c; }
   else{
     g.inTol=false; g.hold=Math.max(0,g.hold-dt*0.5);
     g.fb = cd<0 ? (cd>-120 ? '아주 조금만 올려요 ▲' : '더 높이! ▲') : (cd<120 ? '아주 조금만 내려요 ▼' : '더 낮게! ▼');
     const near=Math.round((p.midi-target)/12), rest=(p.midi-target-12*near)*100;
-    if(!P.set.oct && near!==0 && Math.abs(rest)<=Math.max(tolC,60)) g.fb = near<0 ? `계이름은 맞았는데 ${OCT_WORD(near)}예요. 가온도 쪽으로 올려 보세요! ▲` : `계이름은 맞았는데 ${OCT_WORD(near)}예요. 내려 보세요! ▼`;
+    if(!P.set.oct && near!==0 && Math.abs(rest)<=Math.max(tolC,60)) g.fb = near<0 ? `계이름은 맞았는데 ${OCT_WORD(near)}예요. 한 옥타브 올려 보세요! ▲` : `계이름은 맞았는데 ${OCT_WORD(near)}예요. 내려 보세요! ▼`;
   }
   setProg(g.hold/need);
   return g.hold>=need;
@@ -3143,6 +3148,14 @@ function screenCents(midi,target,octOff){
   if(octOff && gh>view.lo+0.3 && gh<view.hi-0.3 && Math.abs(dm-gh)<Math.abs(dm-dt)) cd=(dm-gh)*100;
   return cd;
 }
+function octNudge(g,near,dt){
+  if(g.switched || Math.abs(near)!==1) return;
+  if(!((near<0 && !lowVoice()) || (near>0 && lowVoice()))) return;
+  g.octT=(g.octT||0)+dt; if(g.octT<2500) return;
+  g.switched=true; P.low=!lowVoice(); save(); updHeader();   // 알리지 않고 기준 도만 조용히 옮겨요
+}
+const altOct = () => lowVoice() ? 1 : -1;   // 한 옥타브 차이(높은 목소리는 아래, 낮은 목소리는 위)도 정답
+function setLow(v){ P.low=v; save(); updHeader(); if(typeof renderHome==='function' && screen==='home') renderHome(); }
 const OCT_WORD = o => o>0 ? (o>1?`${o}옥타브 위`:'한 옥타브 위') : (o<-1?`${-o}옥타브 아래`:'한 옥타브 아래');
 function later(g,ms,fn){ setTimeout(()=>{ if(G===g) fn(); },ms); }
 
@@ -3225,7 +3238,7 @@ function openSongPanel(g){
   const sg=P.song||SAMPLE_SONG, ok=g.sg.notes.length>0;
   $('#spTitle').textContent=sg.title;
   const trTxt=TR_LABEL(sg.tr);
-  const oc=g.oc(), ocTxt = oc ? ` · 가이드는 한 옥타브 낮게${P.set.songOct==='auto'?` (${voiceType().name}라서 자동)`:''}` : '';
+  const oc=g.oc(), ocTxt = oc ? ` · 가이드는 한 옥타브 낮게${P.set.songOct==='auto'?` (${P.set.anchor!=='voice'?'목소리에 맞춰':voiceType().name+'라서'} 자동)`:''}` : '';
   $('#spInfo').textContent = ok ? `빠르기 ${sg.bpm}${sg.swing?' (스윙)':''} · ${trTxt}${ocTxt} · ${songSummary(sg).text}` : '선생님이 아직 곡을 넣지 않았어요. "곡 입력하기"를 눌러 주세요.';
   $('#spSecs').innerHTML = ['전체',...g.sg.phrases.map((_,i)=>`${i+1}구간`)].map((t,i)=>`<button data-sec="${i}" class="${g.sec===i?'on':''}">${t}</button>`).join('');
   $('#spSpeed').value=String(g.speed); $('#spGuide').checked=g.guideOn; $('#spLoop').checked=g.loopOn; $('#spOct').value=P.set.songOct||'auto';
@@ -3639,7 +3652,7 @@ function makeGame(id){
     replay(){},
     skip(){ if(this.phase==='comfy'){ toast('먼저 편한 소리를 2초만 내 주세요'); return; } if(this.phase==='siren') this.finish(true); },
     finish(noRange){
-      this.phase='end'; P.comfy=Math.round(this.comfy*10)/10;
+      this.phase='end'; P.comfy=Math.round(this.comfy*10)/10; P.low=null;
       if(!noRange && this.s.length>10){ const s=[...this.s].sort((a,b)=>a-b); P.range=[s[Math.floor(s.length*0.05)], s[Math.floor(s.length*0.95)]]; }
       else if(noRange) P.range=null;
       this.done=2; renderPips(); save(); addStars(3);
@@ -3694,7 +3707,7 @@ function makeGame(id){
       msg('수행평가 곡 연습','구간과 빠르기를 고르고 "시작"을 누르세요.');
     },
     tr(){ return clampInt((P.song||SAMPLE_SONG).tr,-6,6,0) + this.oc(); },
-    oc(){ const v=P.set.songOct; if(v==='0') return 0; if(v==='-12') return -12; if(P.comfy==null || P.set.anchor!=='voice') return 0; return ['테너','바리톤','베이스'].includes(voiceType().name) ? -12 : 0; },
+    oc(){ const v=P.set.songOct; if(v==='0') return 0; if(v==='-12') return -12; if(P.set.anchor!=='voice') return lowVoice() ? -12 : 0; if(P.comfy==null) return 0; return ['테너','바리톤','베이스'].includes(voiceType().name) ? -12 : 0; },
     bpm(){ return clampInt((P.song||SAMPLE_SONG).bpm,40,240,100)*this.speed; },
     beatMs(){ return 60000/this.bpm(); },
     sol(m){ return SOL[pc(m-this.tonicPc)]; },
@@ -3739,12 +3752,13 @@ function makeGame(id){
         if(p.midi!=null){
           let d=p.midi-cur.mt; const oc=Math.round(d/12); if(P.set.oct) d-=12*oc;
           this.octOff = P.set.oct ? oc : 0;
+          if(!P.set.oct && oc===altOct() && Math.abs((d-12*oc)*100)<=tolC){ d-=12*oc; this.octOff=oc; octNudge(this,oc,dt); }
           const c=d*100; this.cents=c; cur.v++; cur.cs+=c;
           this.inTol=Math.abs(c)<=tolC; if(this.inTol) cur.ok++;
           const cd=this.inTol ? c : screenCents(p.midi,cur.mt,this.octOff); this.cents=cd;
           const near=Math.round((p.midi-cur.mt)/12), rest=(p.midi-cur.mt-12*near)*100;
-          const octMsg = !P.set.oct && near!==0 && Math.abs(rest)<=Math.max(tolC,60) ? `계이름은 맞는데 ${OCT_WORD(near)}예요 ${near<0?'▲':'▼'}` : null;
-          sub(this.inTol ? (this.octOff ? `좋아요! (${OCT_WORD(this.octOff)} · 정답 인정)` : '좋아요!') : (octMsg || (cd<0?'조금 낮아요 ▲':'조금 높아요 ▼')), this.inTol?'good':'warn');
+                    const octMsg = !P.set.oct && near!==0 && Math.abs(rest)<=Math.max(tolC,60) ? `계이름은 맞는데 ${OCT_WORD(near)}예요 ${near<0?'▲':'▼'}` : null;
+          sub(this.inTol ? '좋아요!' : (octMsg || (cd<0?'조금 낮아요 ▲':'조금 높아요 ▼')), this.inTol?'good':'warn');
         } else { this.inTol=false; sub('소리를 내 보세요'); }
       } else this.inTol=false;
       setProg((b-this.secStart)/Math.max(0.1,this.secEnd-this.secStart));
@@ -4402,8 +4416,8 @@ function bindSet(){
   $('#sTimbre').onchange=e=>{ P.set.timbre=e.target.value; save(); };
   $('#sGate').onchange=e=>{ P.set.gate=+e.target.value; save(); };
   $('#testTone').onclick=()=>playNote(homeDo()+4,1.2);
-  $('#vLow').onclick=()=>{ P.comfy=50; P.range=null; save(); updHeader(); toast(`낮은 목소리로 맞췄어요. 기준 도 = ${absName(homeDo())}`); };
-  $('#vHigh').onclick=()=>{ P.comfy=62; P.range=null; save(); updHeader(); toast(`높은 목소리로 맞췄어요. 기준 도 = ${absName(homeDo())}`); };
+  $('#vLow').onclick=()=>{ P.comfy=50; P.range=null; P.low=true; save(); updHeader(); toast(`낮은 목소리로 맞췄어요. 기준 도 = ${absName(homeDo())}`); };
+  $('#vHigh').onclick=()=>{ P.comfy=62; P.range=null; P.low=false; save(); updHeader(); toast(`높은 목소리로 맞췄어요. 기준 도 = ${absName(homeDo())}`); };
   $('#sSheetTest').onclick=testSheet;
   $('#sKeyShow').onclick=()=>{ const e=$('#sSheetKey'); e.type=e.type==='password'?'text':'password'; $('#sKeyShow').textContent=e.type==='password'?'보기':'숨기기'; };
   $('#sSheet').addEventListener('change',()=>{ const u=$('#sSheet').value.trim(); if(!u){ P.set.sheet=''; save(); $('#sSheetMsg').textContent='기록을 끔'; } });
@@ -4674,6 +4688,10 @@ setInterval(()=>{ if(screen==='board') loadSheetRecs(); },120000);
 
 /* ---------- 이벤트 ---------- */
 $('#joinBtn').onclick=joinClass;
+function logoHome(){ if(screen==='game') goHome(); else if(screen==='board') $('#bBack').click(); else window.scrollTo({top:0,behavior:'smooth'}); }
+$('#logoHome').onclick=logoHome;
+$('#logoHome').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); logoHome(); } };
+
 $('#jNick').addEventListener('keydown',e=>{ if(e.key==='Enter') joinClass(); });
 $('#leaveBtn').onclick=leaveClass;
 $('#openBoard').onclick=openBoard;
