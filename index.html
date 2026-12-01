@@ -115,6 +115,7 @@ main{max-width:1240px;margin:0 auto;padding:24px max(3vw,16px) 48px}
 .help ul{margin:8px 0;padding-left:20px;display:grid;gap:4px}
 .help code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
 .okline{color:#13955c;font-weight:700}
+.gscode{max-height:180px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;white-space:pre;line-height:1.45}
 .importbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#e9f7ef;border:2px solid var(--mint);border-radius:14px;padding:10px 12px}
 .importbox b{font-family:"Jua",sans-serif;font-weight:400;font-size:18px}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2.5px solid var(--ink);background:var(--mint);color:#fff;font-family:"Jua",sans-serif;font-size:17px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
@@ -191,6 +192,10 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 #bTop .rk{display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:#fff;font-size:18px}
 #bFeed{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:17px}
 #bFeed li{padding:6px 10px;border-left:5px solid var(--sun);background:#fffaf0;border-radius:6px}
+.rechead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}.rechead h2{margin:0;font-size:26px}.rechead .grow{flex:1}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;border-radius:0;box-shadow:none;padding:6px 14px;background:#fff}.seg button.on{background:var(--sun);font-weight:700}
+#bRecOn.on{background:#d3f9d8}#bRecOn.off{background:#ffe3e3}
+.rectbl{max-height:420px;overflow:auto;margin-top:8px}.rectbl table{border-collapse:collapse;width:100%;font-size:15px}.rectbl th,.rectbl td{padding:6px 8px;border-bottom:1px solid #e6ecf5;text-align:left;white-space:nowrap}.rectbl th{position:sticky;top:0;background:#f4f8fd;z-index:1}.rectbl td.wrap{white-space:normal;min-width:220px}.rectbl .cr{color:#e8a400;letter-spacing:-1px;font-size:19px}.rectbl .dim{color:#9aa8bb}
 .bctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:16px}
 .bctl select{min-height:40px}
 .empty{color:var(--muted);font-size:16px;padding:10px 0}
@@ -245,6 +250,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
             <select id="jTeam" aria-label="모둠"><option value="0">모둠 없음</option><option value="1">1모둠</option><option value="2">2모둠</option><option value="3">3모둠</option><option value="4">4모둠</option><option value="5">5모둠</option><option value="6">6모둠</option></select>
           </div>
           <input id="jNick" maxlength="10" placeholder="닉네임 (별명으로)" autocomplete="off" aria-label="닉네임">
+          <input id="jName" maxlength="20" placeholder="번호·이름 (선생님 기록용, 순위판엔 안 보여요)" autocomplete="off" aria-label="번호와 이름">
           <button class="sun" id="joinBtn">참여하기</button>
           <div class="err" id="joinErr"></div>
         </div>
@@ -361,6 +367,20 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
         <h2 style="margin-top:18px">방금 잡은 별</h2><ul id="bFeed"></ul>
       </div>
     </div>
+    <div class="card" id="bRecCard">
+      <div class="rechead">
+        <h2>결과 기록</h2>
+        <div class="seg" id="bRecView"><button data-v="stu" class="on">학생별</button><button data-v="all">전체</button></div>
+        <label class="check"><input type="checkbox" id="bShowName"> 이름 보기</label>
+        <span class="grow"></span>
+        <button id="bRecOn" hidden></button>
+        <button id="bRecLoad" hidden>시트에서 새로 불러오기</button>
+        <a id="bSheetLink" target="_blank" rel="noopener" hidden>시트 열기</a>
+        <button id="bRecCsv">CSV 내려받기</button>
+      </div>
+      <div class="small" id="bRecMsg"></div>
+      <div class="rectbl" id="bRec"></div>
+    </div>
     <div class="bctl">
       <span id="bNet"></span>
       <span>참여 <b id="bCount">0</b>명</span>
@@ -406,6 +426,27 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
       </div>
       <div class="small">"내 목소리 찾기" 스테이지로 재는 것이 가장 정확해요.</div></div>
     <div class="field"><span>수행평가 곡</span><div><button id="setSong">곡 입력하기</button></div></div>
+    <div class="field"><span>구글 시트로 결과 기록</span>
+      <input id="sSheet" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+      <div class="row" style="justify-content:flex-start;align-items:center;gap:8px"><input id="sSheetKey" placeholder="선생님 열쇠 (비워 두면 자동으로 만들어요)" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px"><button id="sKeyShow">보기</button></div>
+      <div class="small">선생님 열쇠는 기록을 보고 끄고 켜는 비밀번호예요. 학생에게 보내지 않아요. 다른 PC에서 순위판을 열 땐 이 열쇠를 똑같이 넣어 주세요.</div>
+      <div class="row" style="justify-content:flex-start;align-items:center"><button id="sSheetTest">연결 확인</button><span class="small" id="sSheetMsg"></span></div>
+      <details class="help"><summary>설정 방법 (처음 한 번, 10분)</summary>
+        <ol style="margin:8px 0;padding-left:20px;display:grid;gap:4px">
+          <li>구글 드라이브에서 <b>새 스프레드시트</b>를 만들어요 (이름 예: 명지 도레미 기록).</li>
+          <li>위 메뉴 <b>확장 프로그램 → Apps Script</b>를 열어요.</li>
+          <li>원래 있던 코드를 지우고, 아래 <b>코드 복사</b>로 복사한 코드를 붙여 넣고 저장해요.</li>
+          <li>오른쪽 위 <b>배포 → 새 배포</b> → 톱니바퀴에서 <b>웹 앱</b> 선택 → 실행: <b>나</b>, 액세스 권한: <b>모든 사용자</b> → 배포.</li>
+          <li>권한 승인 창이 뜨면 내 계정 선택 → "고급" → "(안전하지 않음)으로 이동" → 허용. 내가 만든 코드라 괜찮아요.</li>
+          <li>나온 <b>웹 앱 URL</b>(…/exec로 끝나요)을 복사해서 위 칸에 붙여 넣고 <b>연결 확인</b>을 눌러요. 이때 선생님 열쇠가 자동으로 등록돼요.</li>
+          <li>선생님 순위판을 열면 그 반 코드가 6시간 동안 "열림"이 되고, 학생 PC로 주소가 자동으로 전달돼요. 학생이 스테이지를 끝낼 때마다 "기록" 시트에 한 줄씩 쌓이고 순위판 아래 "결과 기록" 표에도 보여요.</li>
+          <li>막는 장치: 열린 반 코드가 아니면 받지 않아요 · 학생 한 명당 1분에 10줄, 하루 3000줄까지 · 순위판의 "기록 받기" 버튼이나 시트 메뉴 <b>명지 도레미 → 기록 받기 멈추기</b>로 바로 끌 수 있어요 · 완전히 끊으려면 Apps Script <b>배포 → 배포 관리</b>에서 보관하면 돼요.</li>
+        </ol>
+        <div class="small">학교 구글 계정은 "모든 사용자"를 고를 수 없게 막혀 있기도 해요. 그럴 땐 개인 구글 계정으로 만들어 주세요.</div>
+        <pre class="gscode" id="gsCode"></pre>
+        <div class="row" style="justify-content:flex-start"><button id="gsCopy">코드 복사</button></div>
+      </details>
+    </div>
     <div class="field"><span>새 학생으로 시작</span>
       <div><button class="coral" id="resetBtn">기록 모두 지우기</button></div>
       <div class="small">별, 모자, 목소리 기록이 이 PC의 이 브라우저에만 저장돼요.</div></div>
@@ -2790,6 +2831,7 @@ var qrcode = function() {
 <script>
 {
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const SOL = ['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'];
 const ABS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const SCALE = new Set([0,2,4,5,7,9,11]);
@@ -2821,7 +2863,7 @@ const PATTERNS = [
 const IVN = {1:'반음',2:'온음',3:'단3도',4:'장3도',5:'완전4도',7:'완전5도'};
 const STORE = 'piyo-pitch-v1';
 const DEF = {stars:0,best:{},comfy:null,range:null,color:'sun',hat:'none',char:'red',level:0,streak:0,skipRun:0,cls:null,song:null,
-  set:{key:0,tol:'auto',hold:1.2,oct:false,anchor:'mid',timbre:'voice',gate:0.01,songOct:'auto'}};
+  set:{key:0,tol:'auto',hold:1.2,oct:false,anchor:'mid',timbre:'voice',gate:0.01,songOct:'auto',sheet:'',sheetKey:''}};
 const clone = o => JSON.parse(JSON.stringify(o));
 
 function load(){
@@ -3516,6 +3558,53 @@ function bindSongEditor(){
     toast('곡을 불러왔어요. "저장"을 누르면 적용돼요.');
   };
 }
+
+/* ---------- 구글 시트 기록 ---------- */
+const GS_CODE = "// 명지 도레미 → 구글 시트 기록 (이 코드를 Apps Script에 그대로 붙여 넣으세요)\nconst HEAD = ['시각','반 코드','닉네임','이름(기록용)','모둠','스테이지','왕관(1~3)','받은 별','정확도(%)','결과','자세히'];\nfunction safe(v){ v = (v === undefined || v === null) ? '' : String(v).slice(0, 500); return /^[=+\\-@]/.test(v) ? \"'\" + v : v; }\nfunction doPost(e){\n  const lock = LockService.getScriptLock(); lock.waitLock(15000);\n  try{\n    const d = JSON.parse(e.postData.contents || '{}');\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const sh = ss.getSheetByName('기록') || ss.insertSheet('기록');\n    if (sh.getLastRow() === 0){ sh.appendRow(HEAD); sh.setFrozenRows(1); }\n    const rows = (d.rows || []).slice(0, 200).map(r => [\n      new Date(Number(r.t) || Date.now()), safe(r.code), safe(r.nick), safe(r.name), safe(r.team),\n      safe(r.stage), Number(r.crowns) || '', Number(r.stars) || 0,\n      (r.acc === '' || r.acc === undefined || r.acc === null) ? '' : Number(r.acc), safe(r.summary), safe(r.detail)\n    ]);\n    if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows);\n    return ContentService.createTextOutput(JSON.stringify({ ok: true, n: rows.length })).setMimeType(ContentService.MimeType.JSON);\n  } finally { lock.releaseLock(); }\n}\nfunction doGet(){\n  return ContentService.createTextOutput(JSON.stringify({ ok: true, app: '명지 도레미' })).setMimeType(ContentService.MimeType.JSON);\n}\n";
+const sheetOk = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) || /^http:\/\/localhost:\d+\//.test(u);
+let sending=false;
+function recordResult(id,cr,text,rec){
+  const c=P.cls; if(!c || !c.code) return;            // 반 대결에 들어왔을 때만 기록
+  const st=STAGES.find(s=>s.id===id);
+  let acc = rec && rec.acc!==undefined ? rec.acc : (G && G.total ? Math.round((G.total-(G.skips||0))/G.total*100) : '');
+  const detail = rec && rec.detail ? rec.detail : `판정 ±${tol()}센트 · 건너뛰기 ${G&&G.skips||0}번`;
+  const row={t:Date.now(),sid:c.sid,code:c.code,nick:c.nick||'',name:c.name||'',team:c.team?c.team+'모둠':'',stage:st?st.name:id,crowns:cr,stars:G?G.stars:0,acc,summary:String(text||'').slice(0,200),detail};
+  const pub=Object.assign({},row); delete pub.name;      // 이름은 순위판(실시간)으로 보내지 않아요
+  netPub(`${ROOT}/${c.code}/r/${c.sid}`, JSON.stringify(pub), false);
+  if(P.set.sheet){ P.outbox=(P.outbox||[]).concat([row]).slice(-200); save(); flushOutbox(); }
+}
+async function flushOutbox(){
+  const url=P.set.sheet; if(!url || !sheetOk(url) || sending || !(P.outbox||[]).length) return;
+  sending=true; const code=P.outbox[0].code, batch=P.outbox.filter(r=>r.code===code).slice(0,50);
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code,rows:batch})});
+    P.outbox=P.outbox.filter(r=>!batch.includes(r)); save();
+  }catch(e){}
+  sending=false;
+  if(P.outbox.length) setTimeout(flushOutbox,3000);
+}
+setInterval(flushOutbox,60000);
+function newKey(){ const a=new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''); }
+async function gsGet(q){
+  const u=P.set.sheet; if(!u || !sheetOk(u)) throw new Error('nourl');
+  const r=await fetch(u+'?'+new URLSearchParams(Object.assign({key:P.set.sheetKey||''},q)));
+  return r.json();
+}
+async function testSheet(){
+  const u=$('#sSheet').value.trim(), m=$('#sSheetMsg');
+  let k=$('#sSheetKey').value.trim();
+  if(!sheetOk(u)){ m.textContent='주소가 "https://script.google.com/macros/s/…/exec" 모양이 아니에요.'; m.className='err'; return; }
+  if(!k){ k=newKey(); $('#sSheetKey').value=k; }
+  m.textContent='확인하는 중…'; m.className='small';
+  try{
+    const r=await fetch(u+'?'+new URLSearchParams({act:'claim',key:k})); const j=await r.json();
+    if(!j || !j.ok) throw 0;
+    if(!j.owner){ m.textContent='이 시트에는 이미 다른 열쇠가 등록돼 있어요. 처음 연결한 PC 설정의 "선생님 열쇠"를 붙여 넣거나, 시트 메뉴 명지 도레미 → 열쇠 초기화를 해 주세요.'; m.className='err'; return; }
+    P.set.sheet=u; P.set.sheetKey=k; save();
+    m.textContent='연결됐어요! 순위판을 열면 그 반의 기록을 받기 시작해요.'; m.className='okline';
+    if(screen==='board'){ pubCfg(); openSheetClass(); }
+  }catch(e){ m.textContent='연결하지 못했어요. 코드를 붙여 넣은 뒤 배포했는지, 액세스 권한을 "모든 사용자"로 했는지 확인해 주세요.'; m.className='err'; }
+}
 function buildPiano(){
   const hd=homeDo(), BL=new Set([1,3,6,8,10]);
   let st=Math.min(hd-1,60); while(BL.has(pc(st))) st--;
@@ -3555,6 +3644,7 @@ function makeGame(id){
       else if(noRange) P.range=null;
       this.done=2; renderPips(); save(); addStars(3);
       const vt=voiceType(); P.vtype=vt.name; save();
+      this.rec={acc:'',detail:`성부 ${vt.name} · 편한 음 ${absName(P.comfy)}`+(P.range?` · 음역 ${absName(P.range[0])}~${absName(P.range[1])}`:'')};
       endStage(3,`지금 내 목소리는 "${vt.name}"에 가장 가까워요. 편한 음은 ${absName(P.comfy)} 정도예요. ${P.set.anchor==='voice' ? `기준 "도"는 ${absName(homeDo())}로 맞췄어요.` : ''}` + (P.range ? ` 음역은 ${absName(P.range[0])}~${absName(P.range[1])} 정도예요.` : ''), voiceChart(vt));
     }
   });
@@ -3674,6 +3764,8 @@ function makeGame(id){
     },
     report(judged,hits,pct){
       this.phase='end';
+      { const sg=P.song||SAMPLE_SONG, secTxt=this.sec?`${this.sec}구간`:'전체', missTxt=judged.filter(n=>n.res==='miss').slice(0,8).map(n=>`${n.ph+1}구간 ${n.lyr||this.sol(n.mt)}(${n.avg==null?'무음':n.avg<0?'낮음':'높음'})`).join(', ');
+        this.rec={acc:pct,detail:`${sg.title} · ${secTxt} · 빠르기 ${Math.round(this.speed*100)}% · 가이드 ${this.guideOn?'켬':'끔'}`+(missTxt?` · 틀린 음: ${missTxt}`:'')}; }
       const phs=[...new Set(judged.map(n=>n.ph))];
       const rows=phs.map(ph=>{ const ns=judged.filter(n=>n.ph===ph), h=ns.filter(n=>n.res==='hit').length, q=Math.round(h/ns.length*100);
         return `<div class="vrow"><b>${ph+1}구간</b><div class="vtrack"><i style="left:0;width:${q}%;background:${q>=80?'#2fbf7f':q>=50?'#ffc928':'#ff6b6b'}"></i></div></div>`; }).join('');
@@ -3757,7 +3849,7 @@ function makeGame(id){
       this.t0+=1200;
     },
     skip(){ if(this.phase==='reveal' || this.phase==='scale') return; showAnswer(false); this.skips++; this.phase='reveal'; this.t0=performance.now()-600; this.marks=[{m:this.a,x:.46},{m:this.b,x:.66}]; this.t0=performance.now(); this.revealPlay(); msg(`건너뛰었어요. 정답은 ${this.up?'올라갔어요 ▲':'내려갔어요 ▼'}`); },
-    finish(){ litKeys({}); const c=this.correct; endStage(c>=7?3:c>=5?2:1, `${this.total}문제 중 ${c}개 맞혔어요. 마지막 문제 간격은 ${IVN[this.iv]}였어요.`); }
+    finish(){ litKeys({}); const c=this.correct; this.rec={acc:Math.round(c/this.total*100),detail:`맞힘 ${c}/${this.total} · 마지막 간격 ${IVN[this.iv]}`}; endStage(c>=7?3:c>=5?2:1, `${this.total}문제 중 ${c}개 맞혔어요. 마지막 문제 간격은 ${IVN[this.iv]}였어요.`); }
   });
 
   if(id==='star') return Object.assign(base('star',6),{
@@ -3838,6 +3930,7 @@ async function startStage(id){
 }
 function endStage(cr,text,extra){
   const id=G.mode; P.best[id]=Math.max(P.best[id]||0,cr); save();
+  try{ recordResult(id,cr,text,G.rec); }catch(e){}
   showAnswer(false);
   $('#rCrowns').innerHTML = [0,1,2].map(i=>i<cr?'★':'<span class="off">★</span>').join('');
   $('#rTitle').textContent = cr===3 ? '완벽해요!' : cr===2 ? '잘했어요!' : '끝까지 해냈어요!';
@@ -4293,7 +4386,8 @@ function renderHome(){
 function openSet(){
   $('#sKey').innerHTML = KEYS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
   $('#sKey').value=String(P.set.key); $('#sTol').value=String(P.set.tol); $('#sHold').value=String(P.set.hold);
-  $('#sOct').checked=P.set.oct; $('#sAnchor').value=P.set.anchor||'mid'; $('#sTimbre').value=P.set.timbre; $('#sGate').value=String(P.set.gate);
+  $('#sOct').checked=P.set.oct; $('#sAnchor').value=P.set.anchor||'mid';
+  $('#sSheet').value=P.set.sheet||''; $('#sSheetKey').value=P.set.sheetKey||''; $('#sSheetKey').type='password'; $('#sKeyShow').textContent='보기'; $('#sSheetMsg').textContent=P.set.sheet?'기록 중이에요':''; $('#sSheetMsg').className='small'; $('#gsCode').textContent=GS_CODE; $('#sTimbre').value=P.set.timbre; $('#sGate').value=String(P.set.gate);
   resetArm=false; $('#resetBtn').textContent='기록 모두 지우기';
   $('#modal').hidden=false;
 }
@@ -4310,6 +4404,11 @@ function bindSet(){
   $('#testTone').onclick=()=>playNote(homeDo()+4,1.2);
   $('#vLow').onclick=()=>{ P.comfy=50; P.range=null; save(); updHeader(); toast(`낮은 목소리로 맞췄어요. 기준 도 = ${absName(homeDo())}`); };
   $('#vHigh').onclick=()=>{ P.comfy=62; P.range=null; save(); updHeader(); toast(`높은 목소리로 맞췄어요. 기준 도 = ${absName(homeDo())}`); };
+  $('#sSheetTest').onclick=testSheet;
+  $('#sKeyShow').onclick=()=>{ const e=$('#sSheetKey'); e.type=e.type==='password'?'text':'password'; $('#sKeyShow').textContent=e.type==='password'?'보기':'숨기기'; };
+  $('#sSheet').addEventListener('change',()=>{ const u=$('#sSheet').value.trim(); if(!u){ P.set.sheet=''; save(); $('#sSheetMsg').textContent='기록을 끔'; } });
+  $('#sSheetKey').addEventListener('change',()=>{ P.set.sheetKey=$('#sSheetKey').value.trim(); save(); });
+  $('#gsCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(GS_CODE); toast('코드를 복사했어요. Apps Script에 붙여 넣으세요.'); }catch(e){ const r=document.createRange(); r.selectNodeContents($('#gsCode')); const sl=getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('코드를 선택했어요. Ctrl+C로 복사하세요.'); } };
   $('#resetBtn').onclick=()=>{
     if(!resetArm){ resetArm=true; $('#resetBtn').textContent='정말 지울까요? 한 번 더 누르세요'; return; }
     P=clone(DEF); save(); resetArm=false; $('#resetBtn').textContent='기록 모두 지우기'; openSet(); updHeader(); toast('새 학생으로 시작해요!');
@@ -4355,7 +4454,7 @@ function netStart(){
 const netUp = () => net.clients.some(c=>c.connected);
 function netSub(t){ net.subs.add(t); net.clients.forEach(c=>{ if(c.connected) c.subscribe(t); }); }
 function netUnsubAll(){ net.subs.forEach(t=>net.clients.forEach(c=>{ if(c.connected) c.unsubscribe(t); })); net.subs.clear(); }
-function netPub(t,s){ net.clients.forEach(c=>{ if(c.connected) c.publish(t,s,{qos:0,retain:true}); }); }
+function netPub(t,s,retain=true){ net.clients.forEach(c=>{ if(c.connected) c.publish(t,s,{qos:0,retain}); }); }
 const activeCode = () => screen==='board' ? B.code : (P.cls && P.cls.code);
 
 function onNetUp(){ if(screen==='board') pubCfg(); else pubSelf(); }
@@ -4366,6 +4465,7 @@ function onNetMsg(t,s){
     if(screen!=='board'){
       try{
         const o=JSON.parse(s); classGoal=clampInt(o.goal,10,9999,100);
+        if(typeof o.sheet==='string' && sheetOk(o.sheet) && o.sheet!==P.set.sheet){ P.set.sheet=o.sheet; save(); flushOutbox(); }
         const sg=cleanSong(o.song);
         if(sg && sg.text && (!P.song || P.song.ts!==sg.ts)){
           P.song=sg; save(); toast(`선생님이 연습 곡 "${sg.title}"을 보냈어요!`);
@@ -4376,6 +4476,7 @@ function onNetMsg(t,s){
     }
     return;
   }
+  if(seg[3]==='r' && seg[4]){ if(screen==='board' && s){ try{ addRec(JSON.parse(s),seg[4].slice(0,20)); }catch(e){} } return; }
   if(seg[3]!=='s' || !seg[4]) return;
   const sid=seg[4].slice(0,20);
   if(!s){ roster.delete(sid); later2(); return; }
@@ -4412,7 +4513,7 @@ function joinClass(){
   if(!window.mqtt) return err('실시간 기능을 불러오지 못했어요. 파일이 손상되지 않았는지 확인해 주세요.');
   err('');
   const same=P.cls && P.cls.code===code;
-  P.cls={code,nick,team,sid:(P.cls && P.cls.sid)||newSid(),stars:same?P.cls.stars:0};
+  P.cls={code,nick,team,name:$('#jName').value.trim().slice(0,20),sid:(P.cls && P.cls.sid)||newSid(),stars:same?P.cls.stars:0};
   save(); enterClass(); sfx('ok');
 }
 function enterClass(){
@@ -4425,7 +4526,7 @@ function leaveClass(){ netUnsubAll(); roster.clear(); if(P.cls) P.cls.code=null;
 function renderClass(){
   const c=P.cls, joined=!!(c && c.code);
   $('#joinForm').hidden=joined; $('#joined').hidden=!joined;
-  if(c){ if(!$('#jNick').value) $('#jNick').value=c.nick||''; $('#jTeam').value=String(c.team||0); }
+  if(c){ if(!$('#jNick').value) $('#jNick').value=c.nick||''; if(!$('#jName').value) $('#jName').value=c.name||''; $('#jTeam').value=String(c.team||0); }
   const pill=$('#classPill');
   if(!joined){ pill.hidden=true; $('#classStat').textContent=''; return; }
   const {total,teams}=classTotals(), up=netUp();
@@ -4435,15 +4536,16 @@ function renderClass(){
   $('#classStat').textContent=`우리 반 ★${total} / ${classGoal}` + (c.team?` · ${c.team}모둠 ★${teams[c.team]||0}`:'');
 }
 
-function pubCfg(){ if(B.code) netPub(`${ROOT}/${B.code}/cfg`, JSON.stringify({goal:B.goal, song: P.song && P.song.text ? P.song : null})); renderBoardSong(); }
+function pubCfg(){ if(B.code) netPub(`${ROOT}/${B.code}/cfg`, JSON.stringify({goal:B.goal, song: P.song && P.song.text ? P.song : null, sheet: P.set.sheet||''})); renderBoardSong(); }
 function renderBoardSong(){ const e=$('#bSong'); if(e) e.textContent = P.song && P.song.text ? `학생들에게 보낸 연습 곡: ${P.song.title}` : '연습 곡을 아직 넣지 않았어요 (게임 화면 → 수행평가 곡 연습 → 곡 입력하기)'; }
 function openBoard(){
   show('board');
   if(!B.code) B.code=newCode();
   saveB(); roster.clear(); B.feed=[]; B.reached=false;
   if(!netStart()){ $('#bNet').textContent='실시간 기능을 불러오지 못했어요.'; }
-  netUnsubAll(); netSub(`${ROOT}/${B.code}/s/+`);
-  pubCfg(); renderBoard(); renderBoardSong();
+  netUnsubAll(); netSub(`${ROOT}/${B.code}/s/+`); netSub(`${ROOT}/${B.code}/r/+`);
+  loadRecs(); pubCfg(); renderBoard(); renderBoardSong(); renderRecs();
+  if(P.set.sheet && P.set.sheetKey){ openSheetClass().then(loadSheetRecs); }
 }
 let armNew=false, armClear=false;
 function renderQr(){
@@ -4494,6 +4596,82 @@ function drawTrack(now){
   drawMascot(c,x0+fw-6,y-h/2-56+Math.sin(now/300)*4,24,{char:'red',hat:pct>=1?'crown':'none',mood:'happy',flap:now/90});
 }
 
+
+/* ---------- 순위판: 결과 기록 표 ---------- */
+const RB={recs:new Map(), view:'stu', showName:false, on:null, url:'', msg:'', loading:false};
+function recKey(r){ return (r.sid||'?')+'|'+r.t; }
+function cleanRec(o,sid){
+  const n=v=>(v===''||v===null||v===undefined||isNaN(Number(v)))?'':Number(v);
+  return {t:Number(o.t)||Date.now(),sid:String(o.sid||sid||'').slice(0,20),code:String(o.code||B.code||'').slice(0,8),nick:String(o.nick||'?').slice(0,12),name:String(o.name||'').slice(0,20),
+    team:String(o.team||'').slice(0,6),stage:String(o.stage||'').slice(0,20),crowns:clampInt(o.crowns,0,3,0),stars:clampInt(o.stars,0,99999,0),acc:n(o.acc),summary:String(o.summary||'').slice(0,200),detail:String(o.detail||'').slice(0,400)};
+}
+function addRec(o,sid,quiet){
+  const r=cleanRec(o,sid); if(r.code && B.code && r.code.toUpperCase()!==B.code.toUpperCase()) return;
+  const k=recKey(r), old=RB.recs.get(k);
+  if(old && old.name && !r.name) r.name=old.name;
+  RB.recs.set(k,r);
+  if(!quiet){ saveRecs(); renderRecs(); }
+}
+function loadRecs(){ RB.recs.clear(); try{ const o=JSON.parse(localStorage.getItem('piyo-recs')||'{}'); if(o.code===B.code) (o.list||[]).forEach(r=>addRec(r,r.sid,true)); }catch(e){} }
+function saveRecs(){ try{ const list=[...RB.recs.values()].sort((a,b)=>a.t-b.t).slice(-1500).map(r=>Object.assign({},r,{name:''})); localStorage.setItem('piyo-recs',JSON.stringify({code:B.code,list})); }catch(e){} }
+async function openSheetClass(){
+  try{ const j=await gsGet({act:'open',code:B.code}); if(j.ok){ RB.on=j.on; RB.msg=''; } else { RB.msg = j.err==='key' ? '선생님 열쇠가 맞지 않아 시트 기록을 받을 수 없어요. 설정에서 열쇠를 확인해 주세요.' : '시트에 반을 열지 못했어요.'; } }
+  catch(e){ RB.msg='시트에 연결하지 못했어요. 인터넷이나 웹 앱 주소를 확인해 주세요.'; }
+  renderRecs();
+}
+async function loadSheetRecs(){
+  if(!P.set.sheet || !P.set.sheetKey || RB.loading) return;
+  RB.loading=true; renderRecs();
+  try{ const j=await gsGet({act:'read',code:B.code,limit:1500});
+    if(j.ok){ (j.rows||[]).forEach(r=>addRec(r,r.sid,true)); RB.on=j.on; RB.url=j.url||''; RB.msg=''; saveRecs(); }
+    else if(j.err==='key') RB.msg='선생님 열쇠가 맞지 않아요. 설정에서 열쇠를 확인해 주세요.';
+  }catch(e){ RB.msg='시트에서 불러오지 못했어요.'; }
+  RB.loading=false; renderRecs();
+}
+const crownTxt=n=>n?'<span class="cr">'+'♛'.repeat(n)+'</span>':'<span class="dim">·</span>';
+const hhmm=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function renderRecs(){
+  if(screen!=='board') return;
+  const has=!!(P.set.sheet && P.set.sheetKey);
+  $('#bRecLoad').hidden=!has; $('#bRecLoad').textContent=RB.loading?'불러오는 중…':'시트에서 새로 불러오기';
+  $('#bRecOn').hidden=!has || RB.on===null;
+  $('#bRecOn').textContent = RB.on ? '기록 받기: 켜짐' : '기록 받기: 꺼짐';
+  $('#bRecOn').className = RB.on ? 'on' : 'off';
+  $('#bSheetLink').hidden=!RB.url; if(RB.url) $('#bSheetLink').href=RB.url;
+  $('#bShowName').checked=RB.showName;
+  $$('#bRecView button').forEach(b=>b.classList.toggle('on',b.dataset.v===RB.view));
+  $('#bRecMsg').textContent = RB.msg || (has ? (RB.on===false?'지금은 시트에 기록을 받지 않아요. "기록 받기" 버튼을 눌러 켜세요.':'학생이 스테이지를 끝낼 때마다 여기와 구글 시트에 쌓여요.') : '학생이 스테이지를 끝내면 여기에 쌓여요. 구글 시트에도 남기려면 게임 화면 → 설정 → "구글 시트로 결과 기록"을 연결하세요.');
+  const recs=[...RB.recs.values()], nm=RB.showName;
+  if(!recs.length){ $('#bRec').innerHTML='<div class="empty">아직 기록이 없어요.</div>'; return; }
+  if(RB.view==='all'){
+    recs.sort((a,b)=>b.t-a.t);
+    $('#bRec').innerHTML=`<table><thead><tr><th>시각</th><th>닉네임</th>${nm?'<th>이름</th>':''}<th>모둠</th><th>스테이지</th><th>왕관</th><th>정확도</th><th>결과</th></tr></thead><tbody>${
+      recs.slice(0,400).map(r=>`<tr><td>${hhmm(r.t)}</td><td>${esc(r.nick)}</td>${nm?`<td>${esc(r.name)||'<span class="dim">-</span>'}</td>`:''}<td>${esc(r.team)}</td><td>${esc(r.stage)}</td><td>${crownTxt(r.crowns)}</td><td>${r.acc===''?'<span class="dim">-</span>':r.acc+'%'}</td><td class="wrap" title="${esc(r.detail)}">${esc(r.summary)}</td></tr>`).join('')}</tbody></table>`;
+    return;
+  }
+  const order=[...MAIN_ORDER,...EXTRA_ORDER].map(id=>STAGES.find(x=>x.id===id)).filter(Boolean);
+  const by=new Map();
+  recs.forEach(r=>{ const k=r.sid||r.nick; let u=by.get(k); if(!u){ u={nick:r.nick,name:'',team:r.team,best:{},acc:{},n:0,last:0}; by.set(k,u); }
+    if(r.t>=u.last){ u.last=r.t; u.nick=r.nick; u.team=r.team; } if(r.name) u.name=r.name; u.n++;
+    u.best[r.stage]=Math.max(u.best[r.stage]||0,r.crowns); if(r.acc!=='') u.acc[r.stage]=Math.max(u.acc[r.stage]??0,r.acc); });
+  const rows=[...by.values()].sort((a,b)=>(a.team||'z').localeCompare(b.team||'z')||a.nick.localeCompare(b.nick));
+  $('#bRec').innerHTML=`<table><thead><tr><th>닉네임</th>${nm?'<th>이름</th>':''}<th>모둠</th>${order.map(st=>`<th>${esc(st.name)}</th>`).join('')}<th>횟수</th><th>마지막</th></tr></thead><tbody>${
+    rows.map(u=>`<tr><td>${esc(u.nick)}</td>${nm?`<td>${esc(u.name)||'<span class="dim">-</span>'}</td>`:''}<td>${esc(u.team)}</td>${order.map(st=>{ const b=u.best[st.name]; if(b===undefined) return '<td><span class="dim">·</span></td>'; const a=st.id==='song'&&u.acc[st.name]!==undefined?` ${u.acc[st.name]}%`:''; return `<td>${crownTxt(b)}${a}</td>`; }).join('')}<td>${u.n}</td><td>${hhmm(u.last)}</td></tr>`).join('')}</tbody></table>`;
+}
+function recCsv(){
+  const H=['시각','반 코드','닉네임','이름','모둠','스테이지','왕관','받은 별','정확도(%)','결과','자세히'];
+  const q=v=>{ v=String(v??''); if(/^[=+\-@]/.test(v)) v="'"+v; return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const lines=[H.join(',')].concat([...RB.recs.values()].sort((a,b)=>a.t-b.t).map(r=>[new Date(r.t).toLocaleString('ko-KR'),r.code,r.nick,r.name,r.team,r.stage,r.crowns,r.stars,r.acc,r.summary,r.detail].map(q).join(',')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'})); a.download=`명지도레미_${B.code}_${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$$('#bRecView button').forEach(b=>b.onclick=()=>{ RB.view=b.dataset.v; renderRecs(); });
+$('#bShowName').onchange=e=>{ RB.showName=e.target.checked; renderRecs(); };
+$('#bRecLoad').onclick=loadSheetRecs;
+$('#bRecCsv').onclick=recCsv;
+$('#bRecOn').onclick=async()=>{ try{ const j=await gsGet({act:RB.on?'off':'on'}); if(j.ok){ RB.on=j.on; toast(j.on?'시트 기록 받기를 켰어요.':'시트 기록 받기를 껐어요.'); } else RB.msg='선생님 열쇠가 맞지 않아요.'; }catch(e){ RB.msg='시트에 연결하지 못했어요.'; } renderRecs(); };
+setInterval(()=>{ if(screen==='board' && P.set.sheet && P.set.sheetKey) openSheetClass(); },30*60000);
+setInterval(()=>{ if(screen==='board') loadSheetRecs(); },120000);
+
 /* ---------- 이벤트 ---------- */
 $('#joinBtn').onclick=joinClass;
 $('#jNick').addEventListener('keydown',e=>{ if(e.key==='Enter') joinClass(); });
@@ -4512,6 +4690,8 @@ $('#bClear').onclick=()=>{
   armClear=false; $('#bClear').textContent='기록 지우고 끝내기';
   roster.forEach((r,sid)=>netPub(`${ROOT}/${B.code}/s/${sid}`,''));
   netPub(`${ROOT}/${B.code}/cfg`,'');
+  if(P.set.sheet && P.set.sheetKey) gsGet({act:'close',code:B.code}).catch(()=>{});
+  try{ localStorage.removeItem('piyo-recs'); }catch(e){}
   B.code=newCode(); openBoard(); toast('기록을 지웠어요. 다음 수업은 새 코드로 시작해요.');
 };
 setInterval(()=>{ if(screen!=='board') pubSelf(); },30000);
