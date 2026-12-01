@@ -136,8 +136,9 @@ main{max-width:1240px;margin:0 auto;padding:24px max(3vw,16px) 48px}
 .gate,.result{z-index:20;position:absolute;inset:0;display:grid;place-items:center;background:rgba(23,48,90,.45);padding:16px}
 .gate .card,.result .card{max-width:460px;width:100%;text-align:center;display:grid;gap:12px;justify-items:center}
 .result .card{max-width:580px;max-height:100%;overflow:auto;gap:8px;padding:16px 20px}
+.result .card:has(.vstrip){max-width:860px}
 .result .bigcrowns{font-size:44px}
-.result .card .row{position:sticky;bottom:-16px;background:#fff;padding:8px 0 4px;width:100%}
+.result .card > .row{z-index:5;position:sticky;bottom:-16px;background:#fff;padding:8px 0 4px;width:100%}
 .result h3{margin:0;font-size:34px;line-height:1.1}
 .bigcrowns{font-size:54px;line-height:1;letter-spacing:6px;color:#f5a800;-webkit-text-stroke:2px var(--ink)}
 .bigcrowns .off{color:#e4ebf4}
@@ -201,6 +202,46 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 .bctl select{min-height:40px}
 .empty{color:var(--muted);font-size:16px;padding:10px 0}
 .vchart{width:100%;display:grid;gap:5px;text-align:left;font-size:14px}
+.vres .card{max-width:860px}
+.vres #rCrowns,.vres #rTitle,.vres #rText,.vres .pill{display:none}
+.vres .card{gap:4px}
+.vgrid{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;width:100%;text-align:left}
+.vleft{display:grid;gap:8px;justify-items:start}
+.vname{font-family:Jua,sans-serif;font-size:40px;line-height:1.1;color:var(--ink)}.vname b{color:#e03131;font-weight:400}
+.vcomfy{font-size:19px}.vcomfy b{background:#ffc928;padding:1px 8px;border-radius:8px;border:2px solid var(--ink)}
+.vplay1{font-size:15px;padding:4px 12px;margin-left:6px;vertical-align:middle}
+.vleft .vmsg{margin:4px 0 0;text-align:left;font-size:15px}
+.vtower{display:grid;gap:3px;justify-items:stretch;width:170px}
+.vtower .vend{font-size:12px;color:#8a99ad;text-align:center}
+.vstep{position:relative;background:#eef3fa;color:#7a8aa0;border-radius:9px;padding:2px 10px;font-size:14px;font-weight:700;text-align:center}
+.vstep.me{background:#ff6b6b;color:#fff;font-size:19px;padding:5px 10px;box-shadow:0 3px 0 #c92a2a}
+.vstep i{position:absolute;right:-46px;top:50%;transform:translateY(-50%);font-style:normal;color:#e03131;font-size:15px}
+.vres #rTitle{font-size:44px;color:#e03131;margin:2px 0 0}
+.vres #rText{font-size:20px;font-weight:700;color:var(--ink)}
+.vladder{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:30px 0 4px}
+.vladder .vchip{position:relative;min-width:64px;padding:10px 8px;border-radius:14px;background:#eef3fa;color:#6a7a90;font-size:15px;line-height:1.15;font-weight:700}
+.vladder .vchip.me{background:#ff6b6b;color:#fff;font-size:20px;padding:16px 12px;box-shadow:0 4px 0 #c92a2a}
+.vladder .vchip i{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-style:normal;background:var(--ink);color:#fff;font-size:13px;padding:1px 8px;border-radius:8px}
+.vladder .vend{font-size:12px;color:#8a99ad;line-height:1.2;align-self:center}
+.vdesc{font-size:16px;color:#4a5a70}
+.vstrip{border:2px solid #dbe6f3;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:14px}
+.vsh{margin-bottom:6px}.vchips{display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap}
+.vchip{padding:3px 9px;border-radius:999px;background:#eef3fa;color:#4a5a70;font-size:13px}
+.vchip.me{background:var(--coral,#ff6b6b);color:#fff;font-weight:700;transform:scale(1.12)}
+.vend{font-size:12px;color:#8a99ad}.vdesc{margin-top:6px;text-align:left;line-height:1.5}
+.vmsg{background:#fff6d6;border:2px solid #ffc928;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.5;margin:10px 0 4px;text-align:center}
+.vkeys{position:relative;height:80px;margin:34px 0 22px;width:100%}
+.vkeys .wk,.vkeys .bk{position:absolute;top:0;padding:0;margin:0;border-radius:0 0 6px 6px;box-shadow:none;min-width:0}
+.vkeys .wk{height:80px;background:#fff;border:1.5px solid #9fb0c6;z-index:1}
+.vkeys .bk{height:48px;background:#2b3442;border:1px solid #1a202a;z-index:2}
+.vkeys .wk.in{background:#ffd6dc}.vkeys .bk.in{background:#c2526a}
+.vkeys .wk.cf{background:#ffc928}.vkeys .bk.cf{background:#e8a400}
+.vkeys .wk em{position:absolute;bottom:4px;left:0;right:0;font-style:normal;font-size:13px;color:#5b6b80;text-align:center;white-space:nowrap}
+.vkeys .wk.mid{border-bottom:4px solid #e03131}.vkeys .wk.mid em{color:#e03131;font-weight:700}
+.vkeys .midtag{position:absolute;bottom:-22px;transform:translateX(-50%);color:#e03131;font-weight:700;font-size:13px;white-space:nowrap}
+.vkeys .cftag{position:absolute;top:-28px;transform:translateX(-50%);background:#ffc928;color:var(--ink);border:2px solid var(--ink);font-weight:700;font-size:15px;padding:1px 9px;border-radius:10px;white-space:nowrap;z-index:3}
+.vlegend{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vlegend .lg{display:inline-block;width:14px;height:14px;border:1px solid #9fb0c6;border-radius:3px}.vlegend .lg.cf{background:#ffc928}.vlegend .lg.in{background:#ffd6dc;margin-left:8px}
+.vplay{justify-content:center;margin:4px 0 0;gap:8px}.vmore{margin-top:6px}.vmore summary{cursor:pointer;font-size:14px;color:#4a5a70}
 .vrow{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px;align-items:center}
 .vrow.me b{color:#d6342a}
 .vtrack{position:relative;height:16px;background:#eef3fa;border-radius:8px}
@@ -2850,7 +2891,7 @@ const nextStageOf = id => { for(const g of [MAIN_ORDER,EXTRA_ORDER]){ const i=g.
 const CHARS = [{id:'red',name:'명랑이'},{id:'white',name:'지식이'}];
 const nm = () => (CHARS.find(k=>k.id===P.char)||CHARS[0]).name;
 const STAGES = [
-  {id:'voice',name:'내 목소리 찾기',desc:'편한 음과 음역을 재서 내 성부를 알려 줘요.',mic:true},
+  {id:'voice',name:'내 목소리 찾기',desc:'말소리와 편한 음을 듣고 내 성부를 알려 줘요.',mic:true},
   {id:'echo',name:'메아리 놀이',desc:'내가 낸 아무 음을 {N}가 따라 해요. 그 음을 다시 불러요.',mic:true},
   {id:'updown',name:'위? 아래?',desc:'두 소리를 듣고 올라갔는지 내려갔는지 골라요.',mic:false},
   {id:'star',name:'별 잡기',desc:'들려준 음 높이로 {N}를 띄워 별을 잡아요.',mic:true},
@@ -2884,7 +2925,7 @@ function save(){ try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){
 const median = a => { const s=[...a].sort((x,y)=>x-y); return s[s.length>>1]; };
 const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
 const pc = m => ((Math.round(m)%12)+12)%12;
-function lowVoice(){ if(P.low===true||P.low===false) return P.low; return P.comfy!=null && P.comfy<56; }
+function lowVoice(){ if(P.low===true||P.low===false) return P.low; if(P.speak!=null) return P.speak<=52; return P.comfy!=null && P.comfy<56; }
 function homeDo(){
   const k = P.set.key, ctr = lowVoice() ? 48 : 60;
   if(P.set.anchor!=='voice') return k + 12*Math.round((ctr-k)/12);
@@ -2904,23 +2945,60 @@ function voiceType(){
   const lo = P.range ? P.range[0] : comfy-4, hi = P.range ? P.range[1] : comfy+6;
   const span=Math.max(1,hi-lo), mid=(lo+hi)/2;
   let best=null;
+  const sp=P.speak, fam = sp==null ? null : sp<=51 ? 'low' : sp>=54 ? 'high' : null;
+  const LOWT=['테너','바리톤','베이스'];
   VTYPES.forEach(t=>{
+    if(fam==='low' && !LOWT.includes(t.name)) return;
+    if(fam==='high' && LOWT.includes(t.name)) return;
     const ov=Math.max(0,Math.min(hi,t.hi)-Math.max(lo,t.lo))/span;
-    const sc=ov*2 - Math.abs(mid-(t.lo+t.hi)/2)/6 - Math.abs(comfy-((t.lo+t.hi)/2-3))/12;
+    const sc=ov*2 - Math.abs(mid-(t.lo+t.hi)/2)/6 - Math.abs(comfy-((t.lo+t.hi)/2-3))/6;
     if(!best || sc>best.sc) best={...t,sc};
   });
   best.lo0=lo; best.hi0=hi; best.measured=!!P.range; best.span=hi-lo;
   return best;
 }
+// 학생용 음 이름: "낮은 시", "가온도", "높은 레" 처럼
+function friendly(m){
+  // 가온도 옥타브는 그냥 이름, 아래로 낮은 → 아주 낮은, 위로 높은 → 아주 높은. 괄호에 음이름
+  const r=Math.round(m), o=Math.floor(r/12)-1, n=SOL[pc(r)];
+  const w = o===4 ? (n==='도'?'가온':'') : ({1:'아주아주 낮은 ',2:'아주 낮은 ',3:'낮은 ',5:'높은 ',6:'아주 높은 ',7:'아주아주 높은 '})[o]||'';
+  return `${w}${n}(${absName(r)})`;
+}
+function voiceKeys(vt){
+  const cm0=Math.round(P.comfy), A = 12*Math.floor(cm0/12) - (pc(cm0)<6?12:0), Z=A+24, whites=[]; for(let m=A;m<=Z;m++) if(!SOL[pc(m)].includes('#')) whites.push(m);
+  const W=100/whites.length, cm=Math.round(P.comfy), lo=vt.measured?Math.round(vt.lo0):null, hi=vt.measured?Math.round(vt.hi0):null;
+  const inR=m=>lo!=null && m>=lo && m<=hi;
+  let h='';
+  whites.forEach((m,i)=>{
+    const cls=['wk']; if(inR(m)) cls.push('in'); if(m===cm) cls.push('cf'); if(m===60) cls.push('mid');
+    h+=`<button type="button" class="${cls.join(' ')}" style="left:${(i*W).toFixed(3)}%;width:${W.toFixed(3)}%" data-play="${m}" title="${friendly(m)}">${pc(m)===0?'<em>도</em>':''}</button>`;
+  });
+  whites.forEach((m,i)=>{ const b=m+1; if(b>Z || !SOL[pc(b)].includes('#')) return;
+    const cls=['bk']; if(inR(b)) cls.push('in'); if(b===cm) cls.push('cf');
+    h+=`<button type="button" class="${cls.join(' ')}" style="left:${((i+1)*W-W*0.32).toFixed(3)}%;width:${(W*0.64).toFixed(3)}%" data-play="${b}" title="${friendly(b)}"></button>`; });
+  const ci=whites.indexOf(cm)>=0 ? whites.indexOf(cm)+0.5 : whites.filter(w=>w<cm).length;
+  h+=`<span class="cftag" style="left:${(ci*W).toFixed(2)}%">편한 음</span>`+(whites.includes(60)?`<span class="midtag" style="left:${((whites.indexOf(60)+0.5)*W).toFixed(2)}%">▲ 가온도</span>`:'');
+  const btns=`<div class="row vplay"><button type="button" class="sun" data-play="${cm}">🔊 편한 음 듣기</button>`+(lo!=null?`<button type="button" data-play="${lo},${cm},${hi}">🔊 낮은 끝 → 높은 끝</button>`:'')+`</div>`;
+  return `<div class="vkeys">${h}</div>`;
+}
+const VDESC={
+  '소프라노':'가장 높은 소리를 맡아요. 멜로디를 맑게 이끌어요.',
+  '메조소프라노':'소프라노와 알토 사이, 가운데 높이의 소리예요.',
+  '알토':'소프라노보다 낮은 쪽을 맡아요. 화음을 따뜻하게 채워 줘요.',
+  '테너':'낮은 목소리들 중 가장 높은 쪽이에요. 힘차게 빛나는 소리예요.',
+  '바리톤':'테너와 베이스 사이, 가운데 높이의 소리예요.',
+  '베이스':'가장 낮은 소리를 맡아요. 합창 전체를 바닥에서 받쳐 줘요.'};
+function vtypeStrip(vt){
+  return `<div class="vtower"><div class="vend">▲ 높은 소리</div>`+VTYPES.map(t=>`<div class="vstep${t.name===vt.name?' me':''}">${t.name}</div>`).join('')+`<div class="vend">▼ 낮은 소리</div></div>`;
+}
 function voiceChart(vt){
-  const A=38, Z=84, pct=m=>((Math.max(A,Math.min(Z,m))-A)/(Z-A)*100).toFixed(1);
-  const me=`<s style="left:${pct(vt.lo0)}%;width:${(pct(vt.hi0)-pct(vt.lo0)).toFixed(1)}%"></s>`;
-  const rows=VTYPES.map(t=>`<div class="vrow${t.name===vt.name?' me':''}"><b>${t.name}</b><div class="vtrack"><i style="left:${pct(t.lo)}%;width:${(pct(t.hi)-pct(t.lo)).toFixed(1)}%"></i>${vt.measured?me:''}</div></div>`).join('');
-  const axis=`<div class="vaxis">${[40,48,55,60,67,72,79,84].map(m=>`<span>${absName(m)}</span>`).join('')}</div>`;
-  const note = !vt.measured ? '사이렌(음역 재기)을 건너뛰어서 편한 음만으로 짐작했어요.'
-    : vt.span<8 ? '음역이 좁게 재졌어요. 사이렌을 더 낮게, 더 높게 내 보면 정확해져요.'
-    : '빨간 영역이 지금 잰 내 음역이에요. 연습하면 음역이 넓어져서 바뀔 수 있어요.';
-  return rows+axis+`<div class="vnote">${note}</div>`;
+  const cm=Math.round(P.comfy);
+  return `<div class="vgrid"><div class="vleft">
+      <div class="vname">나는 <b>${vt.name}</b>!</div>
+      <div class="vdesc">${VDESC[vt.name]||''}</div>
+      <div class="vcomfy">내 편한 음 <b>${friendly(P.comfy)}</b> <button type="button" class="sun vplay1" data-play="${cm}">🔊 듣기</button></div>
+      <div class="vmsg">높다고 좋고 낮다고 나쁜 게 아니에요.<br><b>모든 목소리가 합창에 꼭 필요해요!</b></div>
+    </div>${vtypeStrip(vt)}</div>${voiceKeys(vt)}`;
 }
 function foldHome(m){ const c=homeDo()+5.5; return m + 12*Math.round((c-m)/12); }
 
@@ -3092,7 +3170,7 @@ function updHeader(){
   $('#lvPill').textContent = P.set.tol==='auto' ? `정확도 ${LEVELS[P.level].name} · ±${tol()}` : `판정 고정 · ±${tol()}`;
   $('#tolInfo').textContent = `±${tol()}센트` + (P.set.tol==='auto' ? ` (${LEVELS[P.level].name})` : '');
   const k=KEYS.find(x=>x[0]===P.set.key);
-  $('#keyInfo').textContent = `${k?k[1]:''} · 기준 도 = ${absName(homeDo())}`;
+  $('#keyInfo').textContent = `${k?k[1]:''} · 기준 도 = ${friendly(homeDo())}`;
   drawLogo();
 }
 
@@ -3635,30 +3713,49 @@ function litKeys(map){
 }
 function base(mode,total){ return {mode,total,done:0,phase:'',t0:0,hold:0,inTol:false,stars:0,skips:0,correct:0,cur:null,queue:[],marks:[],fb:'',lastHeard:0}; }
 function makeGame(id){
-  if(id==='voice') return Object.assign(base('voice',2),{
-    begin(){ this.phase='comfy'; this.acc=0; this.s=[]; renderPips(); msg('편하게 "아~" 하고 길게 소리 내 보세요','말할 때 높이 정도로, 크지 않아도 괜찮아요.'); setProg(0); },
+  if(id==='voice') return Object.assign(base('voice',3),{
+    begin(){ this.phase='speak'; this.acc=0; this.s=[]; this.speak=null; renderPips();
+      msg('"안녕하세요. 저는 명지중학교 학생이에요."','평소 친구랑 말하듯이 소리 내어 읽어 보세요. 높다고 좋은 게 아니니까 꾸미지 말고 내 목소리 그대로!'); setProg(0); },
     frame(now,dt,p){
-      if(this.phase!=='comfy' && this.phase!=='siren') return;
-      if(p.midi!=null){ this.s.push(p.midi); this.acc+=dt; }
-      const need = this.phase==='comfy' ? 2000 : 5000;
+      if(!['speak','comfy','slide'].includes(this.phase)) return;
+      if(p.midi!=null){
+        if(this.phase==='slide' && this.comfy!=null && p.midi>this.comfy+12){ sub('거기까지면 충분해요! 더 올리지 않아도 돼요.','warn'); }
+        else if(this.phase==='slide') sub('목이 조이거나 아프면 바로 멈춰요. 높이 올라가기 시합이 아니에요.');
+        this.s.push(p.midi); this.acc+=dt;
+      }
+      const need = this.phase==='speak' ? 2500 : this.phase==='comfy' ? 2000 : 5000;
       setProg(this.acc/need);
       if(this.acc<need) return;
-      if(this.phase==='comfy'){
-        this.comfy=median(this.s); this.done=1; renderPips(); sfx('ok');
-        this.phase='siren'; this.s=[]; this.acc=0;
-        msg('이번엔 사이렌처럼! 가장 낮은 소리부터 가장 높은 소리까지','"우~" 하고 천천히 올렸다 내렸다 해 보세요. 무리하지 않는 데까지만!');
+      if(this.phase==='speak'){
+        this.speak=median(this.s); this.done=1; renderPips(); sfx('ok');
+        this.phase='comfy'; this.s=[]; this.acc=0;
+        msg('이번엔 편하게 "아~" 하고 길게 소리 내 보세요','방금 말한 목소리 그대로, 크지 않아도 괜찮아요.');
+      } else if(this.phase==='comfy'){
+        let c=median(this.s);
+        // 일부러 높게(가성·소리 지르기) 낸 것 같으면 말소리 높이를 기준으로 바로잡아요
+        if(this.speak!=null && (c>this.speak+8 || c<this.speak-4)) c=this.speak+3;
+        this.comfy=c; this.done=2; renderPips(); sfx('ok');
+        this.phase='slide'; this.s=[]; this.acc=0;
+        msg('편한 "아~"로 미끄럼틀 타듯 천천히 내려갔다 올라와요','목이 조이거나 아프면 바로 멈춰요. 높이 올라가기 시합이 아니에요.');
       } else this.finish(false);
     },
     replay(){},
-    skip(){ if(this.phase==='comfy'){ toast('먼저 편한 소리를 2초만 내 주세요'); return; } if(this.phase==='siren') this.finish(true); },
+    skip(){
+      if(this.phase==='speak'){ this.speak=null; this.phase='comfy'; this.s=[]; this.acc=0; this.done=1; renderPips(); msg('편하게 "아~" 하고 길게 소리 내 보세요','말할 때 높이 정도로, 크지 않아도 괜찮아요.'); return; }
+      if(this.phase==='comfy'){ toast('편한 소리를 2초만 내 주세요'); return; }
+      if(this.phase==='slide') this.finish(true);
+    },
     finish(noRange){
-      this.phase='end'; P.comfy=Math.round(this.comfy*10)/10; P.low=null;
-      if(!noRange && this.s.length>10){ const s=[...this.s].sort((a,b)=>a-b); P.range=[s[Math.floor(s.length*0.05)], s[Math.floor(s.length*0.95)]]; }
-      else if(noRange) P.range=null;
-      this.done=2; renderPips(); save(); addStars(3);
+      this.phase='end'; P.comfy=Math.round(this.comfy*10)/10; P.speak=this.speak==null?null:Math.round(this.speak*10)/10; P.low=null;
+      if(!noRange && this.s.length>10){
+        // 편한 음에서 위로 한 옥타브, 아래로 한 옥타브 정도까지만 음역으로 봐요 (무리한 소리는 빼요)
+        const s=this.s.filter(m=>m<=this.comfy+12 && m>=this.comfy-14).sort((a,b)=>a-b);
+        P.range = s.length>10 ? [Math.min(this.comfy-1,s[Math.floor(s.length*0.05)]), Math.max(this.comfy+1,s[Math.floor(s.length*0.95)])] : null;
+      } else if(noRange) P.range=null;
+      this.done=3; renderPips(); save(); addStars(3);
       const vt=voiceType(); P.vtype=vt.name; save();
-      this.rec={acc:'',detail:`성부 ${vt.name} · 편한 음 ${absName(P.comfy)}`+(P.range?` · 음역 ${absName(P.range[0])}~${absName(P.range[1])}`:'')};
-      endStage(3,`지금 내 목소리는 "${vt.name}"에 가장 가까워요. 편한 음은 ${absName(P.comfy)} 정도예요. ${P.set.anchor==='voice' ? `기준 "도"는 ${absName(homeDo())}로 맞췄어요.` : ''}` + (P.range ? ` 음역은 ${absName(P.range[0])}~${absName(P.range[1])} 정도예요.` : ''), voiceChart(vt));
+      this.rec={acc:'',detail:`성부 ${vt.name} · 편한 음 ${absName(P.comfy)}`+(P.speak!=null?` · 말소리 ${absName(P.speak)}`:'')+(P.range?` · 음역 ${absName(P.range[0])}~${absName(P.range[1])}`:'')};
+      endStage(3,'', voiceChart(vt), ' ');
     }
   });
 
@@ -3886,7 +3983,7 @@ function makeGame(id){
       else if(this.phase==='match'){
         if(catchStep(this,dt,p,this.cur,tol(),P.set.hold*1000)) return this.hit();
         if(now-this.t0>7000*(this.hints+1)){ this.hints++; this.replay(); }
-        sub(this.fb + (this.hints>0 && !this.inTol ? ' · 사이렌처럼 천천히 움직이며 찾아봐요' : ''), this.inTol?'good':'');
+        sub(this.fb + (this.hints>0 && !this.inTol ? ' · 소리를 천천히 미끄러지듯 움직이며 찾아봐요' : ''), this.inTol?'good':'');
       }
     },
     hit(){ burst(); sfx('ok'); addStars(1); onSuccess(); this.done++; this.phase='wait'; this.inTol=false; msg('별을 잡았어요!'); later(this,900,()=>this.next()); },
@@ -3942,12 +4039,13 @@ async function startStage(id){
   if(st.mic && !mic.on){ msg('마이크를 켜는 중…'); await startMic(); }
   if(G && G.mode===id){ G.begin(); updGate(); }
 }
-function endStage(cr,text,extra){
+function endStage(cr,text,extra,title){
   const id=G.mode; P.best[id]=Math.max(P.best[id]||0,cr); save();
   try{ recordResult(id,cr,text,G.rec); }catch(e){}
   showAnswer(false);
   $('#rCrowns').innerHTML = [0,1,2].map(i=>i<cr?'★':'<span class="off">★</span>').join('');
-  $('#rTitle').textContent = cr===3 ? '완벽해요!' : cr===2 ? '잘했어요!' : '끝까지 해냈어요!';
+  $('#rTitle').textContent = title || (cr===3 ? '완벽해요!' : cr===2 ? '잘했어요!' : '끝까지 해냈어요!');
+  $('#result').classList.toggle('vres', id==='voice');
   $('#rText').textContent = text;
   $('#rExtra').hidden = !extra; $('#rExtra').innerHTML = extra || '';
   $('#rStars').textContent = `+${G.stars}`;
@@ -4243,7 +4341,7 @@ function draw(now,dt){
     if(main && laneH>=12){
       rr(c,8,y-11,50,22,11); c.fillStyle = tonic ? '#ffc928' : 'rgba(255,255,255,.92)'; c.fill();
       c.lineWidth=2; c.strokeStyle='#17305a'; c.stroke();
-      c.fillStyle='#17305a'; c.fillText(voiceMode ? absName(m) : SOL[kk], 33, y+1);
+      c.fillStyle='#17305a'; c.fillText(voiceMode ? SOL[pc(m)] : SOL[kk], 33, y+1);
     }
     if(m===60){
       c.save(); c.font='bold 12px "Malgun Gothic", sans-serif'; c.textAlign='left';
@@ -4378,8 +4476,8 @@ function renderHome(){
   }).join('');
   if(P.comfy!=null){
     const vt = voiceType().name;
-    $('#voiceInfo').textContent = `${vt} · 기준 도 ${absName(homeDo())}`;
-    $('#voiceSub').textContent = `편한 음 ${absName(P.comfy)}` + (P.range ? ` · 음역 ${absName(P.range[0])}~${absName(P.range[1])}` : '') + ' · 1번 스테이지로 다시 잴 수 있어요';
+    $('#voiceInfo').textContent = `${vt} · 편한 음 "${friendly(P.comfy)}"`;
+    $('#voiceSub').textContent = (P.range ? `편하게 내는 음: ${friendly(P.range[0])} ~ ${friendly(P.range[1])}` : '편한 음을 재 봤어요') + ' · 1번 스테이지로 다시 잴 수 있어요';
   } else {
     $('#voiceInfo').textContent = '아직 안 쟀어요';
     $('#voiceSub').textContent = '1번 "내 목소리 찾기"로 내 성부와 음역을 먼저 알아봐요.';
@@ -4688,6 +4786,7 @@ setInterval(()=>{ if(screen==='board') loadSheetRecs(); },120000);
 
 /* ---------- 이벤트 ---------- */
 $('#joinBtn').onclick=joinClass;
+document.addEventListener('click',e=>{ const b=e.target.closest('#rExtra [data-play]'); if(!b) return; b.dataset.play.split(',').map(Number).forEach((m,i)=>playNote(m,0.8,i*0.95)); });
 function logoHome(){ if(screen==='game') goHome(); else if(screen==='board') $('#bBack').click(); else window.scrollTo({top:0,behavior:'smooth'}); }
 $('#logoHome').onclick=logoHome;
 $('#logoHome').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); logoHome(); } };
@@ -4767,7 +4866,7 @@ function tick(now){
     if(now-heardT>150){
       heardT=now;
       $('#heard').textContent = !mic.on ? '마이크 꺼짐' : p.quiet ? '듣는 중…' : p.midi==null ? '-' :
-        (G && G.mode==='voice' ? absName(p.midi) : `${solName(p.midi)}(${absName(p.midi)})`) + (G && G.cur!=null && G.cents!=null && G.phase==='match' ? ` (목표와 ${G.cents>0?'+':''}${Math.round(G.cents)}센트)` : '');
+        friendly(p.midi) + (G && G.cur!=null && G.cents!=null && G.phase==='match' ? ` (목표와 ${G.cents>0?'+':''}${Math.round(G.cents)}센트)` : '');
     }
     draw(now,dt);
   } else if(screen==='board') drawTrack(now);
